@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     kotlin("plugin.serialization") version "1.9.0"
+
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -79,7 +81,13 @@ dependencies {
 
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
 
+    implementation("androidx.compose.runtime:runtime:1.6.0") // Or latest stable
+    implementation("androidx.wear.compose:compose-material:1.2.0")
 
+    implementation(platform("com.google.firebase:firebase-bom:34.3.0"))
+    implementation("com.google.firebase:firebase-analytics")
+
+    implementation("com.google.zxing:core:3.5.3")
 
     implementation(libs.play.services.wearable)
     implementation(platform(libs.compose.bom))
@@ -96,4 +104,7 @@ dependencies {
     androidTestImplementation(libs.ui.test.junit4)
     debugImplementation(libs.ui.tooling)
     debugImplementation(libs.ui.test.manifest)
+
+    implementation("com.google.firebase:firebase-messaging:23.0.0")
+    
 }

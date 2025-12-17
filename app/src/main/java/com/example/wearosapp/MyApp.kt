@@ -8,6 +8,7 @@ import com.example.wearosapp.device.model.CachedIotHubConfig
 import com.example.wearosapp.device.model.DeviceInfoProvider
 import com.example.wearosapp.device.util.ConfigManager
 import com.example.wearosapp.device.util.LocalConfigStorage
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.runBlocking
 
 class MyApp : Application() {
@@ -20,6 +21,16 @@ class MyApp : Application() {
 
         // Load the App Config
         runBlocking {
+
+            FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    val token = task.result
+                    // Send this token to the backend
+                    DeviceInfoProvider.fcmToken = token
+                    Log.i("FCM", token)
+                }
+            }
+
             // Try to fetch the config from the cache
             val cached = LocalConfigStorage.load(this@MyApp)
 

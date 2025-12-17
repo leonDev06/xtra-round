@@ -19,6 +19,11 @@ class MessageViewModel : ViewModel() {
         }
     }
 
+    public fun dismissMessage(message: Notification) {
+        messages.remove(message)
+    }
+
+
     private fun addRawMessage(message: Notification) {
         messages.add(0, message)
     }

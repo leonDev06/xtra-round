@@ -55,11 +55,6 @@ class MqttForegroundService : Service() {
         super.onCreate()
         Log.i(TAG, "Service onCreate() - Performing one-time setup.")
 
-        // Acquire a wake lock
-        val powerManager = getSystemService(POWER_SERVICE) as PowerManager
-        val wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "WearOSApp::MqttWakeLock")
-        wakeLock.acquire(30 * 60 * 1000)
-
         customNotificationManager = NotificationManager(this)
         createNotificationChannel()
 
@@ -192,6 +187,11 @@ class MqttForegroundService : Service() {
                 try {
                     val notificationData = Json.decodeFromString<Notification>(message)
                     customNotificationManager.showNotification(notificationData)
+
+                    val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+                    val wakelock = powerManager.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP, "Mqtt:MyWakeLockTag");
+                    wakelock.acquire(3000)
+                    wakelock.release()
 
                     // 2. Broadcast message for UI update
                     serviceScope.launch {

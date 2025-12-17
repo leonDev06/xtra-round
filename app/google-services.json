@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "594844678309",
+    "project_id": "wearos-app-c664e",
+    "storage_bucket": "wearos-app-c664e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:594844678309:android:ae0796da7bce5b55cab54c",
+        "android_client_info": {
+          "package_name": "com.example.wearosapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAaxy30Ypq8-a49s6A4vTRj57DJNk4Ylxo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

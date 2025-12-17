@@ -8,12 +8,15 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.PowerManager
+import android.os.SystemClock
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.example.wearosapp.device.receiver.NotificationActionReceiver
 import com.example.wearosapp.device.model.Notification
+import com.example.wearosapp.device.receiver.NotificationActionReceiver
 import java.util.UUID
+
 
 class NotificationManager(private val context: Context) {
     private val channelId = "mqtt_channel"

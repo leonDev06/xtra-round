@@ -60,6 +60,14 @@
             android:name=".device.foreground.MqttForegroundService"
             android:foregroundServiceType="remoteMessaging" />
 
+        <service
+            android:name=".device.foreground.WatchKeepAliveFcmService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+            </intent-filter>
+        </service>
+
         <meta-data
             android:name="com.google.android.wearable.standalone"
             android:value="true" />
