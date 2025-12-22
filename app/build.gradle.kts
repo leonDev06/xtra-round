@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,6 +7,16 @@ plugins {
     kotlin("plugin.serialization") version "1.9.0"
 
     id("com.google.gms.google-services")
+
+    id("com.google.dagger.hilt.android")
+    id("com.google.devtools.ksp") // Correct ID
+}
+
+val props = Properties().apply{
+    val file = rootProject.file("config.properties")
+    if (file.exists()) {
+        load(file.inputStream())
+    }
 }
 
 android {
@@ -17,6 +29,9 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "API_BASE_URL", "\"${props["API_BASE_URL"] ?: ""}\"")
+        buildConfigField("String", "API_KEY", "\"${props["API_KEY"] ?: ""}\"")
+
 
     }
 
@@ -55,12 +70,12 @@ android {
     useLibrary("wear-sdk")
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
 dependencies {
     implementation(libs.netty.codec.http)
-    implementation(libs.hivemq.mqtt.client)
     implementation(libs.kotlinx.serialization.json)
 
     // Core Ktor client
@@ -80,6 +95,9 @@ dependencies {
     implementation(libs.koin.android)
 
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
+
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
     implementation("androidx.compose.runtime:runtime:1.6.0") // Or latest stable
     implementation("androidx.wear.compose:compose-material:1.2.0")
@@ -105,6 +123,13 @@ dependencies {
     debugImplementation(libs.ui.tooling)
     debugImplementation(libs.ui.test.manifest)
 
+    implementation("org.jetbrains.kotlin:kotlin-metadata-jvm:2.1.0")
+
     implementation("com.google.firebase:firebase-messaging:23.0.0")
-    
+
+    implementation("com.google.dagger:hilt-android:2.55")
+    ksp("com.google.dagger:hilt-compiler:2.55")
+
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+
 }

@@ -8,8 +8,11 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.PowerManager
-import android.os.SystemClock
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -25,8 +28,12 @@ class NotificationManager(private val context: Context) {
         val channel = NotificationChannel(
             channelId,
             "MQTT Messages",
-            NotificationManager.IMPORTANCE_DEFAULT
-        )
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            enableVibration(true)
+            vibrationPattern = longArrayOf(0, 500) // vibrate for 500ms
+        }
+
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(channel)
     }
@@ -38,11 +45,24 @@ class NotificationManager(private val context: Context) {
             .setContentTitle(notification.caption)
             .setContentText(notification.message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(notification.message))
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_MAX)
+            .setVibrate(longArrayOf(0, 500))
 
         // Dynamically add buttons
         val notificationId = UUID.randomUUID().hashCode()
-        notification.buttons.forEach { label ->
+        val buttons = mutableListOf<String>()
+
+        if (notification.button1.isNotEmpty()) {
+            buttons.add(notification.button1)
+        }
+        if (notification.button2.isNotEmpty()) {
+            buttons.add(notification.button2)
+        }
+        if (notification.button3.isNotEmpty()) {
+            buttons.add(notification.button3)
+        }
+
+        buttons.forEach { label ->
             val intent = Intent(context, NotificationActionReceiver::class.java).apply {
                 putExtra("pressed", label)
                 putExtra("notificationId", notificationId)

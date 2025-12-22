@@ -1,13 +1,16 @@
-package com.example.wearosapp.device.model
+package com.example.wearosapp.device.viewmodel
 
 import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.wearosapp.device.eventbus.NotificationEventBus
+import com.example.wearosapp.device.model.Notification
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-
-class MessageViewModel : ViewModel() {
+@HiltViewModel
+class MessageViewModel @Inject constructor() : ViewModel() {
 
     val messages = mutableStateListOf<Notification>()
 

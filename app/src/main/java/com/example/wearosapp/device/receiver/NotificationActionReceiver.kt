@@ -6,6 +6,7 @@ import android.content.Intent
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import com.example.wearosapp.device.model.DeviceInfoProvider
+import com.example.wearosapp.network.http.ApiClient
 import com.example.wearosapp.network.model.MessageReplyResponse
 import com.example.wearosapp.network.model.request.ReplyRequest
 import io.ktor.client.HttpClient
@@ -39,13 +40,9 @@ class NotificationActionReceiver : BroadcastReceiver() {
 
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val client = HttpClient(OkHttp) {
-                    install(ContentNegotiation) {
-                        json(Json { ignoreUnknownKeys = true })
-                    }
-                }
+                val client = ApiClient.default
 
-                val response = client.post("${DeviceInfoProvider.configApiUrl}/api/scratch/reply/$messageId"){
+                val response = client.post("/api/scratch/reply/$messageId"){
                     contentType(ContentType.Application.Json)
                     headers{
                         append("tenantID", "1")

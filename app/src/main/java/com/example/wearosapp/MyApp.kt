@@ -4,14 +4,19 @@ import android.annotation.SuppressLint
 import android.app.Application
 import android.provider.Settings
 import android.util.Log
-import com.example.wearosapp.device.model.CachedIotHubConfig
+import com.example.wearosapp.device.cache.TokenManager
 import com.example.wearosapp.device.model.DeviceInfoProvider
-import com.example.wearosapp.device.util.ConfigManager
-import com.example.wearosapp.device.util.LocalConfigStorage
 import com.google.firebase.messaging.FirebaseMessaging
-import kotlinx.coroutines.runBlocking
+import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
+@HiltAndroidApp
 class MyApp : Application() {
+
+    @Inject lateinit var tokenManager: TokenManager
 
     override fun onCreate() {
         super.onCreate()
@@ -19,56 +24,20 @@ class MyApp : Application() {
         // Get the AndroidId
         fetchAndroidId()
 
-        // Load the App Config
-        runBlocking {
-
-            FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    val token = task.result
-                    // Send this token to the backend
-                    DeviceInfoProvider.fcmToken = token
-                    Log.i("FCM", token)
-                }
-            }
-
-            // Try to fetch the config from the cache
-            val cached = LocalConfigStorage.load(this@MyApp)
-
-            // Cached config found and is valid token
-            if (cached != null && isTokenValid(cached)) {
-                ConfigManager.config = cached.config
-                Log.d("ConfigLoader", "Using cached config")
-
-                return@runBlocking
-            }
-
-            // Cached config found but token is expired OR cached config not found
-            // Fetch config from the API
-            if ((cached != null && !isTokenValid(cached)) ||
-                cached == null
-            ) {
-                val success = ConfigManager.loadConfig()
-                if (success) {
-                    // Cache the fetched config
-                    val newCache = CachedIotHubConfig(
-                        config = ConfigManager.config!!,
-                        savedOnMs = System.currentTimeMillis()
-                    )
-                    LocalConfigStorage.save(this@MyApp, newCache)
-                }
-
-                return@runBlocking
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                val token = task.result
+                DeviceInfoProvider.fcmToken = token
+                saveToken(token)
+                Log.i("FCM_TOKEN", token)
             }
         }
-
     }
 
-    private fun isTokenValid(cachedConfig: CachedIotHubConfig): Boolean {
-        val now = System.currentTimeMillis()
-        val savedTokenOn = cachedConfig.savedOnMs
-
-        // Elapsed time is greater
-        return (now - savedTokenOn) < cachedConfig.config.expiry
+    private fun saveToken(token: String){
+        CoroutineScope(Dispatchers.IO).launch {
+            tokenManager.saveToken(token)
+        }
     }
 
     @SuppressLint("HardwareIds")
@@ -78,6 +47,8 @@ class MyApp : Application() {
         } catch (e: Exception) {
             "UNKNOWN"
         }
+
+        Log.i("ANDROID_ID", DeviceInfoProvider.androidId)
     }
 
 }

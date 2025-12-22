@@ -7,6 +7,7 @@ data class Notification(
     val id: Int,
     val caption: String,
     val message: String,
-    val buttons: List<String>,
-    val debugInfo: String
+    val button1: String,
+    val button2: String,
+    val button3: String
 )
